@@ -8,7 +8,7 @@ const serverRoutes = [
   { path: '/:slug', name: 'museum', component: () => import('./views/MuseumPage.vue'), props: true },
   { path: '/:rest(.*)*', name: 'missing', component: () => import('./views/MissingView.vue') }
 ]
-// Without a server there is one museum, and every address leads to it.
+// Without a server there is one museum per browser, and every address leads to it.
 const standaloneRoutes = [
   { path: '/', name: 'museum', component: () => import('./views/StandaloneView.vue') },
   { path: '/:rest(.*)*', redirect: '/' }

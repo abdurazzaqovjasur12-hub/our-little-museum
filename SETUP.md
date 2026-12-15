@@ -64,14 +64,14 @@ Qadamlar:
    - `PUBLIC_URL` = saytning to'liq manzili (QR-kod va havolalar uchun, ixtiyoriy).
 4. `main` ga push qiling. `.github/workflows/pages.yml` testlarni ishga tushiradi, saytni yig'adi va Pages'ga yuklaydi.
 
-### Serversiz variant: bitta tayyor muzey
+### Serversiz variant: har kimning o'z muzeyi
 
-`npm run build:pages` serversiz saytni yig'adi: havola to'g'ridan-to'g'ri bitta muzeyni ochadi, uni hamma ko'radi, lekin saytda tahrirlab bo'lmaydi. Sozlamalari `.env.pages` faylida.
+`npm run build:pages` serversiz saytni yig'adi. Saytni ochgan har kim bo'sh muzey oladi va surat, matn, musiqani o'zi qo'shadi. Hammasi faqat uning brauzerida (IndexedDB) saqlanadi. Sozlamalari `.env.pages` faylida.
 
-- **Rasmlar:** faylni `public/photos/` ga qo'ying va `src/data/content.json` dagi kerakli rasmga `"image": "./photos/fayl-nomi.jpg"` qatorini qo'shing.
-- **Matnlar:** `src/data/content.json`. **Muzey nomi va muallif:** `src/data/settings.js` dagi `STANDALONE_MUSEUM`.
-- **Musiqa:** `public/music/asta-sekin.mp3`. Fayl bo'lmasa, musiqa tugmasi ko'rinmaydi.
-- **Yangilash:** yig'ilgan `dist/` ichidagilar `gh-pages` branchga yuklanadi. Repozitoriya ochiq bo'lsa, rasmlarni ham hamma ko'ra oladi.
+- **Havola suratlarni olib bormaydi:** boshqa odam havolada o'zining bo'sh muzeyini ko'radi. Muzeyni yuborish uchun ✎ → "Zaxira nusxa" → "Faylga saqlash"; qabul qilgan odam "Fayldan yuklash" ni bosadi.
+- **Brauzer ma'lumotlari tozalansa, muzey o'chadi.** Zaxira fayl shu uchun ham kerak.
+- **Boshlang'ich nom va matnlar:** `src/data/settings.js` dagi `STANDALONE_MUSEUM` va `src/data/content.json` dagi `welcome`.
+- **Yangilash:** yig'ilgan `dist/` ichidagilar `gh-pages` branchga yuklanadi.
 
 ## 5. Joylashtirgandan keyin tekshiruv
 

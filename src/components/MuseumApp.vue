@@ -17,6 +17,7 @@ import { ALLOW_EDITING, INTRO_MS } from '../data/settings.js'
 import { museumLink, editLink, siteUrl } from '../utils/links.js'
 import { rememberMuseum } from '../utils/mine.js'
 import * as api from '../utils/api.js'
+import * as localStore from '../utils/localStore.js'
 import { useRouter } from 'vue-router'
 
 const props = defineProps({
@@ -24,7 +25,7 @@ const props = defineProps({
   records: { type: Array, required: true }, // its pictures
   ownerKey: { type: String, default: '' },
   canEdit: { type: Boolean, default: false },
-  standalone: { type: Boolean, default: false } // serverless site with this one museum
+  standalone: { type: Boolean, default: false } // serverless site: the museum lives in this browser
 })
 const emit = defineEmits(['exit', 'refresh'])
 const router = useRouter()
@@ -39,8 +40,9 @@ const viewId = ref(null)
 // Chosen once: this component is rebuilt for every museum (see App.vue).
 const { code } = props.museum
 const editable = ALLOW_EDITING && props.canEdit // only the owner sees the editing buttons
-const music = useMusic(code, { music: props.museum.music, key: props.ownerKey })
-const gallery = useGallery({ ...props.museum, key: props.ownerKey }, props.records)
+const store = props.standalone ? localStore : api
+const music = useMusic(code, { music: props.museum.music, key: props.ownerKey, store })
+const gallery = useGallery({ ...props.museum, key: props.ownerKey }, props.records, store)
 const { welcome, pictures, name, author } = gallery
 const shareUrl = props.standalone ? `${siteUrl()}/` : museumLink(code)
 const editUrl = props.ownerKey ? editLink(code, props.ownerKey) : ''
@@ -152,9 +154,7 @@ onBeforeUnmount(() => {
         <button v-if="editable" class="edit" aria-label="Suratlarni boshqarish" @click="openManager()">
           ✎
         </button>
-        <!-- Visitors cannot add the missing song, so without one there is nothing to show them. -->
         <MusicPlayer
-          v-if="!(standalone && music.state.missing)"
           :music="music.state"
           :editable="editable"
           @play="music.play()"
@@ -194,7 +194,8 @@ onBeforeUnmount(() => {
       v-if="sharing"
       :url="shareUrl"
       :name="name"
-      :recoverable="!canEdit && !standalone"
+      :recoverable="!canEdit"
+      :local="standalone"
       @close="sharing = false"
       @recover="router.push({ path: '/', query: { tiklash: code } })"
     />
@@ -226,6 +227,7 @@ onBeforeUnmount(() => {
       :edit-url="editUrl"
       :access="access"
       :start-id="editId"
+      :local="standalone"
       @close="managing = false"
     />
   </div>

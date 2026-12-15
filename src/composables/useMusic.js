@@ -15,7 +15,7 @@ export const ACCEPT = '.mp3,.wav,audio/mpeg,audio/wav'
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // The volume is each visitor's own, remembered per museum on this device.
-function createPlayer(code, { music, key }) {
+function createPlayer(code, { music, key, store = api }) {
   const volumeKey = `olm-volume:${code}`
   const loadVolume = () => {
     try {
@@ -57,6 +57,11 @@ function createPlayer(code, { music, key }) {
     state.playing = false
     state.blocked = false
     state.missing = true
+    if (store !== api && !state.custom) {
+      // The serverless site may come without a song: that is an invitation, not an error.
+      Object.assign(state, { title: 'Musiqa tanlanmagan', artist: "O'zingiz yoqtirgan qo'shiqni qo'shing", error: '' })
+      return
+    }
     state.error = state.custom
       ? "Tanlangan faylni ijro etib bo'lmadi. Boshqa fayl tanlang."
       : 'asta-sekin.mp3 topilmadi. Uni public/music/ papkasiga qo\'ying yoki qurilmadan fayl tanlang.'
@@ -176,7 +181,7 @@ function createPlayer(code, { music, key }) {
     state.busy = true
     state.error = ''
     try {
-      const saved = await api.uploadMusic(code, key, file)
+      const saved = await store.uploadMusic(code, key, file)
       useTrack(saved.url, true, saved.name)
     } catch (error) {
       state.error = error.message
@@ -190,7 +195,7 @@ function createPlayer(code, { music, key }) {
   async function restoreDefault() {
     state.error = ''
     try {
-      await api.deleteMusic(code, key)
+      await store.deleteMusic(code, key)
     } catch (error) {
       state.error = error.message
       return
@@ -219,7 +224,7 @@ function createPlayer(code, { music, key }) {
 // volume and its own chosen song.
 let player = null
 let playerFor = null
-/** `options`: { music: { url, name } | null, key: the owner's key, or '' for visitors }. */
+/** `options`: { music: { url, name } | null, key: the owner's key, or '' for visitors, store }. */
 export function useMusic(code, options = {}) {
   if (player && playerFor !== code) releaseMusic()
   if (!player) {

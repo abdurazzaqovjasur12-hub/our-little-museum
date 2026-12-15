@@ -15,7 +15,8 @@ const props = defineProps({
   shareUrl: { type: String, default: '' }, // the museum's public link
   editUrl: { type: String, default: '' }, // the secret link that gives the right to edit
   access: { type: Object, default: () => ({}) }, // { rotate(), recovery() } for the author
-  startId: { type: String, default: null }
+  startId: { type: String, default: null },
+  local: { type: Boolean, default: false } // serverless site: the museum lives in this browser
 })
 const emit = defineEmits(['close'])
 const copied = ref('')
@@ -125,6 +126,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <button class="primary wide" @click="target = 'new'">＋ Surat qo'shish</button>
         <p v-if="status" class="status" role="status">{{ status }}</p>
 
+        <p v-if="local" class="note">
+          Suratlaringiz faqat shu brauzerda saqlanadi, ularni boshqalar ko'rmaydi.
+        </p>
         <p v-if="!pictures.length">Muzeyda hozircha surat yo'q.</p>
         <ul>
           <li v-for="picture in pictures" :key="picture.id">
@@ -161,7 +165,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           </label>
         </details>
 
-        <details>
+        <details v-if="!local">
           <summary>Havola va tahrirlash huquqi</summary>
           <p class="note">
             Bu muzeyning noyob havolasi. Uni ochgan hamma aynan shu muzeyni ko'radi, lekin
@@ -203,7 +207,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
         <details>
           <summary>Zaxira nusxa</summary>
-          <p class="note">
+          <p v-if="local" class="note">
+            Brauzer ma'lumotlari tozalansa, muzey ham o'chadi (iPhone'da Safari uzoq ochilmagan sayt ma'lumotini
+            o'zi o'chirishi mumkin). Shuning uchun faylga saqlab qo'ying. Faylda suratlar va matnlar bo'ladi, musiqa
+            va muzey nomi bo'lmaydi. Uni boshqa qurilmada yoki boshqa odam “Fayldan yuklash” orqali ochadi.
+          </p>
+          <p v-else class="note">
             Muzey serverda saqlanadi. Baribir zaxira nusxa olib qo'ysangiz, uni "Fayldan yuklash" orqali
             istalgan muzeyga qayta tiklash mumkin.
           </p>

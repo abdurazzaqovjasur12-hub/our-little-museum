@@ -9,8 +9,9 @@ import { rememberMuseum } from '../utils/mine.js'
 /**
  * The pictures and texts of one museum, kept on the server.
  * `museum`: { code, name, samples, welcome, key }; `initial`: the pictures the server sent.
+ * `store`: where changes are saved: the server, or this browser (utils/localStore.js).
  */
-export function useGallery(museum, initial) {
+export function useGallery(museum, initial, store = api) {
   const { code, key } = museum
   // A new museum starts empty unless its owner asked for the sample pictures.
   const defaults = { welcome: content.welcome, pictures: museum.samples ? content.pictures : [] }
@@ -33,7 +34,7 @@ export function useGallery(museum, initial) {
 
   /** The screen changes only after the server has accepted the change. */
   async function commit(changes) {
-    records.value = await api.writeRecords(code, key, changes)
+    records.value = await store.writeRecords(code, key, changes)
   }
 
   const savePicture = async (draft) => {
@@ -45,13 +46,13 @@ export function useGallery(museum, initial) {
   async function rename(value) {
     const clean = cleanName(value)
     if (!clean) throw new Error('Muzeyga nom bering.')
-    const { museum: saved } = await api.updateMuseum(code, key, { name: clean })
+    const { museum: saved } = await store.updateMuseum(code, key, { name: clean })
     name.value = saved.name
-    rememberMuseum({ code, name: saved.name, key })
+    if (store === api) rememberMuseum({ code, name: saved.name, key })
   }
 
   async function setAuthor(value) {
-    const { museum: saved } = await api.updateMuseum(code, key, { author: cleanName(value) })
+    const { museum: saved } = await store.updateMuseum(code, key, { author: cleanName(value) })
     author.value = saved.author
   }
 
@@ -64,7 +65,7 @@ export function useGallery(museum, initial) {
     const welcomeToSend = pending
     pending = null
     try {
-      await api.updateMuseum(code, key, { welcome: welcomeToSend }, options)
+      await store.updateMuseum(code, key, { welcome: welcomeToSend }, options)
       storageError.value = ''
     } catch (error) {
       pending ??= welcomeToSend
@@ -82,7 +83,7 @@ export function useGallery(museum, initial) {
 
   async function imageData(picture) {
     if (!picture.image) return picture.image
-    if (!/^(https?:)?\/\/|^\/api\//.test(picture.image)) return picture.image // ./photos/…
+    if (!/^(https?:)?\/\/|^\/api\/|^blob:/.test(picture.image)) return picture.image // ./photos/…
     const response = await fetch(picture.image)
     if (!response.ok) throw new Error("Rasmni yuklab bo'lmadi.")
     return blobToDataUrl(await response.blob())

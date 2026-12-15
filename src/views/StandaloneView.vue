@@ -1,11 +1,16 @@
 <script setup>
+import { onMounted, shallowRef } from 'vue'
 import MuseumApp from '../components/MuseumApp.vue'
+import StatusScreen from '../components/StatusScreen.vue'
 import { STANDALONE_MUSEUM } from '../data/settings.js'
+import { loadMuseum } from '../utils/localStore.js'
 
-// The one museum of a serverless site: `samples` makes it show the pictures of content.json.
-const museum = { ...STANDALONE_MUSEUM, code: 'standalone', samples: true, welcome: {}, music: null }
+// Without a server every visitor has a museum of their own, kept in their browser.
+const loaded = shallowRef(null) // { museum, records }
+onMounted(async () => (loaded.value = await loadMuseum(STANDALONE_MUSEUM)))
 </script>
 
 <template>
-  <MuseumApp :museum="museum" :records="[]" standalone />
+  <MuseumApp v-if="loaded" :museum="loaded.museum" :records="loaded.records" can-edit standalone />
+  <StatusScreen v-else kind="loading" />
 </template>

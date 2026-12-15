@@ -5,7 +5,8 @@ import MuseumQr from './MuseumQr.vue'
 defineProps({
   url: { type: String, required: true },
   name: { type: String, default: '' },
-  recoverable: { type: Boolean, default: false } // offer "I am the author" to people who cannot edit
+  recoverable: { type: Boolean, default: false }, // offer "I am the author" to people who cannot edit
+  local: { type: Boolean, default: false } // the pictures live in this browser, so the link does not carry them
 })
 const emit = defineEmits(['close', 'recover'])
 const closeButton = ref(null)
@@ -24,11 +25,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <span class="grip" aria-hidden="true"></span>
       <header>
         <div>
-          <h2 id="share-title">Muzeyni ulashish</h2>
-          <p v-if="name">{{ name }}</p>
+          <h2 id="share-title">{{ local ? 'Saytni ulashish' : 'Muzeyni ulashish' }}</h2>
+          <p v-if="name && !local">{{ name }}</p>
         </div>
         <button ref="closeButton" type="button" class="close" aria-label="Yopish" @click="emit('close')">✕</button>
       </header>
+      <p v-if="local" class="note">
+        Bu havolani ochgan odam <strong>o'zining bo'sh muzeyini</strong> ko'radi: sizning suratlaringiz faqat shu
+        brauzerda saqlanadi. Muzeyingizni yuborish uchun ✎ → “Zaxira nusxa” → “Faylga saqlash” ni bosing va
+        faylni jo'nating. U odam faylni saytda “Fayldan yuklash” orqali ochadi.
+      </p>
       <MuseumQr :url="url" :name="name" />
       <button v-if="recoverable" type="button" class="author" @click="emit('recover')">
         Muallifmisiz? Tahrirlash huquqini tiklash
@@ -38,6 +44,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </template>
 
 <style scoped>
+.note {
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
 .backdrop {
   position: fixed;
   inset: 0;
