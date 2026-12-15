@@ -31,8 +31,8 @@ Ishlab chiqarish rejimini mahalliy sinash: `npm run build && npm start` → http
 2. Loyiha tayyor bo'lgach: **SQL Editor → New query**. `supabase/migrations/20261214000000_museums_and_photos.sql` faylining **butun matnini** joylab **Run** bosing. Xatosiz tugashi kerak (qayta ishga tushirish ham xavfsiz). Bu jadvallarni, RLS ni, funksiyalarni va ikkita Storage bucketni (`museum-photos`, `museum-music`) yaratadi.
 3. Ikki qiymatni oling (men hech qanday kalit to'qimadim, ularni faqat siz o'z hisobingizdan olasiz):
    - **`SUPABASE_URL`**: **Project Settings → API** (yoki *Data API*) → **Project URL**.
-   - **`SUPABASE_SERVICE_ROLE_KEY`**: **Project Settings → API Keys** → `service_role` maxfiy kaliti → **Reveal**.
-4. Ularni **faqat serverga** bering (3-bo'lim yoki mahalliy `.env`: `cp .env.example .env`, so'ng `node --env-file=.env server/index.js`). Kalitni GitHub'ga, saytga yoki `VITE_` bilan boshlanadigan o'zgaruvchiga **hech qachon** qo'ymang. `service_role` kaliti RLS ni chetlab o'tadi. Agar ochilib qolsa, shu sahifada yangisini yarating.
+   - **`SUPABASE_SECRET_KEY`**: **Project Settings → API Keys** → **Publishable and secret API keys** → **Secret key** (`sb_secret_` bilan boshlanadi). `sb_publishable_` bilan boshlanadigani to'g'ri kelmaydi.
+4. Ularni **faqat serverga** bering (3-bo'lim yoki mahalliy `.env`: `cp .env.example .env`, so'ng `node --env-file=.env server/index.js`). Kalitni GitHub'ga, saytga yoki `VITE_` bilan boshlanadigan o'zgaruvchiga **hech qachon** qo'ymang. Maxfiy kalit RLS ni chetlab o'tadi. Agar ochilib qolsa, shu sahifada yangisini yarating.
 5. Frontendga Supabase'ning anon kaliti **kerak emas**.
 
 ## 3. Tavsiya etilgan joylashtirish: Render (sayt + server bitta joyda)
@@ -41,7 +41,7 @@ Havolada GitHub username ko'rinmaydi: manzil `https://<xizmat-nomi>.onrender.com
 
 1. Loyihani GitHub repozitoriyaga yuklang (`.env` va `node_modules` yuklanmaydi, `.gitignore` shuni ta'minlaydi).
 2. https://render.com → **New → Blueprint** → repozitoriyani tanlang. `render.yaml` o'zi hamma narsani sozlaydi.
-3. So'ralganda `SUPABASE_URL` va `SUPABASE_SERVICE_ROLE_KEY` ni kiriting.
+3. So'ralganda `SUPABASE_URL` va `SUPABASE_SECRET_KEY` ni kiriting.
 4. Deploy tugagach xizmat manzilini oching va 5-bo'limdagi tekshiruvni bajaring.
 
 Eslatma: Render'ning bepul rejasida xizmat bir muddat ishlatilmasa uxlaydi, birinchi ochilish sekinroq bo'lishi mumkin (shartlar o'zgarishi mumkin, Render sahifasidan tekshiring). Disk vaqtinchalik, shuning uchun ma'lumot Supabase'da turishi shart.

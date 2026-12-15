@@ -1,7 +1,7 @@
 // Museum server: a small JSON API plus the built site, with no packages to install.
 //   npm run build && npm start      → http://localhost:3000
 // Settings (environment): PORT, DATA_DIR, DIST_DIR, CORS_ORIGIN, TRUST_PROXY=1, CSP
-// Cloud storage: set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (server only!). Without them, SQLite in DATA_DIR is used.
+// Cloud storage: set SUPABASE_URL and SUPABASE_SECRET_KEY (server only!). Without them, SQLite in DATA_DIR is used.
 import http from 'node:http'
 import { stat } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
@@ -29,9 +29,9 @@ const TYPES = {
 /** Supabase when configured, SQLite otherwise. Half a configuration is an error, not a silent fallback that loses data. */
 function chooseStore(dataDir) {
   const url = process.env.SUPABASE_URL
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+  const serviceKey = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)?.trim() // the second is the old name
   if (url && serviceKey) return openSupabase({ url, serviceKey })
-  if (url || serviceKey) throw new Error('SUPABASE_URL va SUPABASE_SERVICE_ROLE_KEY ikkalasi ham berilishi kerak.')
+  if (url || serviceKey) throw new Error('SUPABASE_URL va SUPABASE_SECRET_KEY ikkalasi ham berilishi kerak.')
   return openDb(dataDir)
 }
 

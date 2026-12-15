@@ -92,7 +92,7 @@ the two Storage buckets `museum-photos` and `museum-music`, turns on RLS, and cr
 | Variable | Where to find it |
 | --- | --- |
 | `SUPABASE_URL` | Dashboard → your project → **Project Settings → API** (also called *Data API*) → **Project URL** (`https://<project-ref>.supabase.co`) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Dashboard → your project → **Project Settings → API Keys** → the secret key named **`service_role`** → *Reveal* |
+| `SUPABASE_SECRET_KEY` | Dashboard → your project → **Project Settings → API Keys** → **Publishable and secret API keys** → the **secret** key (`sb_secret_…`) |
 
 **3. Put them on the server only.** Copy `.env.example` to `.env`, fill the two lines, and start the server with
 those variables in its environment (`node --env-file=.env server/index.js`, or the *Environment* settings of
@@ -105,7 +105,7 @@ With both variables unset the server falls back to SQLite.
 - Both tables have RLS switched on with deny policies, and direct table access is revoked from `anon` and `authenticated`.
   A visitor holding only the public key can read nothing from the tables directly.
 - The only function open to the public is `public_museum(code)`: it returns one museum by its code, with no secrets.
-- Every change goes through the server, which uses the `service_role` key. The SQL functions check the author's
+- Every change goes through the server, which uses the secret key. The SQL functions check the author's
   key hash again inside the database, so a wrong key is refused (403) even if the server had a bug.
 - Pictures and songs get unguessable paths (`<museum id>/<name>-<random>.jpg`), are replaced under a new path
   on every edit, and the old files are deleted. A deleted museum keeps its row, so its code is never reused.

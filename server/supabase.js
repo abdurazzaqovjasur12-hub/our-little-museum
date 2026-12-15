@@ -1,6 +1,6 @@
 // Supabase storage for museums. Same methods as the SQLite store in db.js, but asynchronous.
 //
-// The browser never talks to Supabase: it talks to this server. The server holds the `service_role`
+// The browser never talks to Supabase: it talks to this server. The server holds the secret
 // key (environment only, never sent anywhere) and calls
 //   - PostgREST functions  POST {url}/rest/v1/rpc/<name>   (all rules and RLS live in the SQL migration)
 //   - Storage              {url}/storage/v1/object/...      (photos and music; public buckets, secret paths)
@@ -18,9 +18,14 @@ const hashOf = (key) => (typeof key === 'string' && key.length >= 16 && key.leng
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'audio/mpeg': 'mp3', 'audio/wav': 'wav' }
 
 export function openSupabase({ url, serviceKey, fetchImpl = fetch } = {}) {
-  if (!url || !serviceKey) throw new Error('SUPABASE_URL va SUPABASE_SERVICE_ROLE_KEY kerak.')
-  const base = url.replace(/\/+$/, '')
-  const headers = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` }
+  if (!url || !serviceKey) throw new Error('SUPABASE_URL va SUPABASE_SECRET_KEY kerak.')
+  if (serviceKey.startsWith('sb_publishable_')) {
+    throw new Error("SUPABASE_SECRET_KEY ga ochiq (publishable) kalit berilgan. sb_secret_ bilan boshlanadigan kalit kerak.")
+  }
+  // The dashboard also shows the address with /rest/v1/ at the end; only the project's address is needed.
+  const base = url.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '')
+  // New keys (sb_secret_…) are not JWTs and belong in `apikey` only; the old service_role JWT goes in both.
+  const headers = { apikey: serviceKey, ...(serviceKey.startsWith('sb_') ? {} : { Authorization: `Bearer ${serviceKey}` }) }
 
   /** Calls one SQL function. PostgREST turns the function's PTnnn errors into HTTP status nnn. */
   async function rpc(name, payload) {

@@ -13,7 +13,9 @@ services:
         value: "22"
       - key: TRUST_PROXY
         value: "1"
+      - key: CORS_ORIGIN # the copy of the site on GitHub Pages may use this server too
+        value: https://abdurazzaqovjasur12-hub.github.io
       - key: SUPABASE_URL
         sync: false # you type it in the Render dashboard
-      - key: SUPABASE_SERVICE_ROLE_KEY
+      - key: SUPABASE_SECRET_KEY
         sync: false # secret: only ever typed into Render, never into the repository
