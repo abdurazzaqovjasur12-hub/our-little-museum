@@ -1,5 +1,5 @@
 Put your own copy of the default song here, named exactly:
 
-    asta-sekin.mp3
+    asta-sekin.m4a
 
-(Sevara Nazarxon va Shohruh, "Asta-sekin". The project does not include it.)
+(Sevara Nazarxon va Shohruh, "Asta-sekin". AAC audio, so the name must end in .m4a.)
