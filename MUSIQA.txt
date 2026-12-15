@@ -1,0 +1,5 @@
+Put your own copy of the default song here, named exactly:
+
+    asta-sekin.mp3
+
+(Sevara Nazarxon va Shohruh, "Asta-sekin". The project does not include it.)
