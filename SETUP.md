@@ -71,11 +71,13 @@ API'ni Supabase Edge Function sifatida joylash mumkin, sayt GitHub Pages'da qola
 1. `npx supabase login`, so'ng `npx supabase link --project-ref <ref>`
 2. `npx supabase db push` (jadvallar, RLS, Storage)
 3. `npm run build:function`, so'ng `npx supabase functions deploy api --use-api`. Kalitni hech qayerga ko'chirish shart emas.
-4. Saytni `VITE_API_URL=https://<ref>.supabase.co/functions/v1` bilan yig'ib, `gh-pages` branchga yuklang.
+4. `.env.pages` dagi `VITE_API_URL` ga `https://<ref>.supabase.co/functions/v1` ni yozing, `npm run build:pages` bilan yig'ib, `dist/` ichidagilarni `gh-pages` branchga yuklang.
+
+Hozirgi sayt shu usulda ishlaydi.
 
 ### Serversiz variant: har kimning o'z muzeyi
 
-`npm run build:pages` serversiz saytni yig'adi. Saytni ochgan har kim bo'sh muzey oladi va surat, matn, musiqani o'zi qo'shadi. Hammasi faqat uning brauzerida (IndexedDB) saqlanadi. Sozlamalari `.env.pages` faylida.
+`.env.pages` da `VITE_API_URL` o'rniga `VITE_STANDALONE=1` qo'yilsa, `npm run build:pages` serversiz saytni yig'adi. Saytni ochgan har kim bo'sh muzey oladi va surat, matn, musiqani o'zi qo'shadi. Hammasi faqat uning brauzerida (IndexedDB) saqlanadi. Sozlamalari `.env.pages` faylida.
 
 - **Havola suratlarni olib bormaydi:** boshqa odam havolada o'zining bo'sh muzeyini ko'radi. Muzeyni yuborish uchun ✎ → "Zaxira nusxa" → "Faylga saqlash"; qabul qilgan odam "Fayldan yuklash" ni bosadi.
 - **Brauzer ma'lumotlari tozalansa, muzey o'chadi.** Zaxira fayl shu uchun ham kerak.
