@@ -4,7 +4,7 @@ import { reactive } from 'vue'
 import * as api from '../utils/api.js'
 
 const DEFAULT_TRACK = {
-  url: `${import.meta.env.BASE_URL}music/asta-sekin.mp3`,
+  url: `${import.meta.env.BASE_URL}music/asta-sekin.m4a`,
   title: 'Asta-sekin',
   artist: 'Sevara Nazarxon va Shohruh'
 }
@@ -64,7 +64,7 @@ function createPlayer(code, { music, key, store = api }) {
     }
     state.error = state.custom
       ? "Tanlangan faylni ijro etib bo'lmadi. Boshqa fayl tanlang."
-      : 'asta-sekin.mp3 topilmadi. Uni public/music/ papkasiga qo\'ying yoki qurilmadan fayl tanlang.'
+      : 'asta-sekin.m4a topilmadi. Uni public/music/ papkasiga qo\'ying yoki qurilmadan fayl tanlang.'
   }
 
   audio.addEventListener('playing', () => {

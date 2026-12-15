@@ -10,6 +10,7 @@ import PictureViewer from './PictureViewer.vue'
 import ShareDialog from './ShareDialog.vue'
 import RecoveryCodeDialog from './RecoveryCodeDialog.vue'
 import { useMusic, releaseMusic } from '../composables/useMusic.js'
+import { useEntryMusic } from '../composables/useEntryMusic.js'
 import { useKeyboard } from '../composables/useKeyboard.js'
 import { useGallery } from '../composables/useGallery.js'
 import { useBackButton } from '../composables/useBackButton.js'
@@ -42,6 +43,7 @@ const { code } = props.museum
 const editable = ALLOW_EDITING && props.canEdit // only the owner sees the editing buttons
 const store = props.standalone ? localStore : api
 const music = useMusic(code, { music: props.museum.music, key: props.ownerKey, store })
+useEntryMusic(music)
 const gallery = useGallery({ ...props.museum, key: props.ownerKey }, props.records, store)
 const { welcome, pictures, name, author } = gallery
 const shareUrl = props.standalone ? `${siteUrl()}/` : museumLink(code)

@@ -1,10 +1,13 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import MuseumHub from '../components/MuseumHub.vue'
 import RecoveryCodeDialog from '../components/RecoveryCodeDialog.vue'
 import RecoverDialog from '../components/RecoverDialog.vue'
+import MusicPlayer from '../components/MusicPlayer.vue'
 import { useMine } from '../composables/useMine.js'
+import { useMusic, releaseMusic } from '../composables/useMusic.js'
+import { useEntryMusic } from '../composables/useEntryMusic.js'
 import { slugFor } from '../utils/codes.js'
 import { museumLink } from '../utils/links.js'
 import * as api from '../utils/api.js'
@@ -21,6 +24,11 @@ const showCode = ref(null) // { code, museum: { code, name } }
 // "Muallifmisiz?" links from a museum open this with its code filled in.
 const recovering = ref(typeof route.query.tiklash === 'string')
 const recoverStart = typeof route.query.tiklash === 'string' ? route.query.tiklash : ''
+
+// The site's own song; a museum then plays the one its owner chose.
+const music = useMusic('hub')
+useEntryMusic(music)
+onBeforeUnmount(releaseMusic)
 
 const keepStorage = () => navigator.storage?.persist?.().catch(() => {})
 
@@ -90,6 +98,7 @@ async function remove(code) {
     @remove="remove"
     @recover="recovering = true"
   />
+  <MusicPlayer :music="music.state" @play="music.play()" @pause="music.pause()" @volume="music.setVolume($event)" />
   <RecoverDialog
     v-if="recovering"
     :initial="recoverStart"

@@ -8,7 +8,7 @@ A mobile-first 3D memory museum: Vue 3, Vite and Three.js. No backend, no extern
 
 1. Install [Node.js](https://nodejs.org) 22.13 or newer (the server uses its built-in SQLite).
 2. Unzip the project and open a terminal in the `our-little-museum` folder.
-3. Copy your `asta-sekin.mp3` into `public/music/`.
+3. Copy your `asta-sekin.m4a` into `public/music/`.
 4. `npm install` (once, needs internet).
 
 **While developing** use two terminals:
@@ -131,11 +131,10 @@ After your first deploy, create a museum and check that the pictures appear in *
   "Faylga saqlash" makes a backup file; "Fayldan yuklash" restores it into any museum.
 - **Who can edit:** only a browser that holds the museum's secret key (see above). The server checks
   the key on every change. `ALLOW_EDITING = false` in `src/data/settings.js` hides the buttons for everyone.
-- **Music:** copy your own `asta-sekin.mp3` (Sevara Nazarxon va Shohruh, "Asta-sekin") into `public/music/`.
-  It is not included and is the default song of every museum. It starts on "Muzeyga kirish"; if the browser
-  blocks it, a "Musiqani boshlash" button appears. The museum's owner can choose another MP3 or WAV
-  (up to 25 MB); it is saved on the server and every visitor hears it. Each visitor sets their own volume.
-  Publishing a site with a copyrighted song needs permission from the rights holders.
+- **Music:** `public/music/asta-sekin.m4a` (Sevara Nazarxon va Shohruh, "Asta-sekin") is the song of the home page
+  and the default song of every museum. It starts on entry; browsers allow sound only after the first touch, so there
+  the first tap starts it. The museum's owner can choose another MP3 or WAV (up to 25 MB) that every visitor hears.
+  Each visitor sets their own volume. Publishing a copyrighted song needs permission from the rights holders.
 
 ## Structure
 
@@ -173,8 +172,8 @@ Standart qoʻshiq faylini quyidagi joyga qoʻying:
 ```text
 public/
 └── music/
-    └── asta-sekin.mp3
+    └── asta-sekin.m4a
 ```
 
-Ilova uni `/music/asta-sekin.mp3` manzilidan yuklaydi. Brauzerlar ovozni foydalanuvchi harakatidan oldin avtomatik ijro etishni bloklashi mumkin; bunday holatda muzeyga kirish tugmasi bosilganda musiqa boshlanadi.
+Ilova uni `/music/asta-sekin.m4a` manzilidan yuklaydi. Brauzerlar ovozni foydalanuvchi harakatidan oldin avtomatik ijro etishni bloklashi mumkin; bunday holatda muzeyga kirish tugmasi bosilganda musiqa boshlanadi.
 

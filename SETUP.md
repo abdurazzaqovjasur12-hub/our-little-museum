@@ -13,7 +13,7 @@ Server bitta jarayonda saytni ham, API ni ham beradi, shuning uchun eng oddiy jo
 
 1. [Node.js](https://nodejs.org) **22.13 yoki yangiroq** o'rnating.
 2. Loyiha papkasida terminal oching.
-3. (Ixtiyoriy) o'zingizning `asta-sekin.mp3` faylingizni `public/music/` ga qo'ying. Bo'lmasa, egasi musiqani muzey ichidan o'zi tanlaydi.
+3. (Ixtiyoriy) o'zingizning `asta-sekin.m4a` faylingizni `public/music/` ga qo'ying. Bo'lmasa, egasi musiqani muzey ichidan o'zi tanlaydi.
 4. `npm install`
 5. `npm test` — testlar o'tishi kerak (Supabase testi PostgreSQL o'rnatilmagan bo'lsa o'zi o'tkazib yuboriladi).
 6. Ikki terminalda:
@@ -120,5 +120,5 @@ Birinchi `npm run build` yoki deploy xato bersa, xato matnini yuboring: tuzatib 
 | Sayt ochiladi, muzey yaratilmaydi ("ulanib bo'lmadi") | `VITE_API_URL`/`API_URL` noto'g'ri yoki server uxlayapti; `CORS_ORIGIN` ni tekshiring. |
 | Havola ochilganda Pages "404" sahifasini ko'rsatadi | `404.html` yo'q: `npm run build` (postbuild bilan) ishlatilganini tekshiring. |
 | Rasm/musiqa chiqmaydi, konsolda CORS xatosi | Storage bucketlar migratsiya bilan yaratilganini tekshiring (ikkalasi *public* bo'lishi kerak). |
-| Musiqa jim | Brauzer avtomatik ijroni to'sdi: "Start Music" tugmasini bosing; `public/music/asta-sekin.mp3` bo'sh bo'lsa, o'z musiqangizni yuklang. |
+| Musiqa jim | Brauzer avtomatik ijroni to'sdi: "Start Music" tugmasini bosing; `public/music/asta-sekin.m4a` bo'sh bo'lsa, o'z musiqangizni yuklang. |
 | `SUPABASE_URL va … kerak` | Ikkala o'zgaruvchi ham serverda berilishi kerak. Faqat bittasi berilsa server ishga tushmaydi (jimgina SQLite'ga o'tib, ma'lumotni yo'qotib qo'ymaslik uchun). |
