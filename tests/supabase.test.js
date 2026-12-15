@@ -71,7 +71,7 @@ before(async () => {
   sh(join(PG, 'initdb'), ['-D', data, '-U', 'postgres', '--auth=trust', '-E', 'UTF8'])
   sh(join(PG, 'pg_ctl'), ['-D', data, '-o', `-p ${port} -k ${sock} -c listen_addresses=`, '-l', join(dir, 'log'), '-w', 'start'])
   sh(join(PG, 'createdb'), ['-h', sock, '-p', String(port), '-U', 'postgres', 'museums'])
-  for (const file of ['tests/helpers/supabase-stub.sql', ...['supabase/migrations/20261214000000_museums_and_photos.sql']]) {
+  for (const file of ['tests/helpers/supabase-stub.sql', ...['supabase/migrations/20261214000000_museums_and_photos.sql', 'supabase/migrations/20261215000000_attempts.sql']]) {
     execFileSync(join(PG, 'psql'), ['-h', sock, '-p', String(port), '-U', 'postgres', '-d', 'museums', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', join(import.meta.dirname, '..', file)], { stdio: ['ignore', 'ignore', 'pipe'] })
   }
 

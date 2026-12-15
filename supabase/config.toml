@@ -15,3 +15,9 @@ major_version = 15
 [storage]
 enabled = true
 file_size_limit = "25MiB"
+
+# The museum's API. Built by `npm run build:function` from server/edge.js. It checks the author's own
+# edit key itself, so Supabase must not expect a Supabase login (JWT) in the Authorization header.
+[functions.api]
+verify_jwt = false
+entrypoint = "./functions/api/index.js"

@@ -6,3 +6,6 @@ dist
 dist/
 node_modules
 node_modules/
+supabase/functions/
+supabase/.temp/
+supabase/.branches/

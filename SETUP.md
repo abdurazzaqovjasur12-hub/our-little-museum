@@ -64,6 +64,15 @@ Qadamlar:
    - `PUBLIC_URL` = saytning to'liq manzili (QR-kod va havolalar uchun, ixtiyoriy).
 4. `main` ga push qiling. `.github/workflows/pages.yml` testlarni ishga tushiradi, saytni yig'adi va Pages'ga yuklaydi.
 
+### Server Supabase'ning o'zida (Render kerak emas)
+
+API'ni Supabase Edge Function sifatida joylash mumkin, sayt GitHub Pages'da qoladi:
+
+1. `npx supabase login`, so'ng `npx supabase link --project-ref <ref>`
+2. `npx supabase db push` (jadvallar, RLS, Storage)
+3. `npm run build:function`, so'ng `npx supabase functions deploy api --use-api`. Kalitni hech qayerga ko'chirish shart emas.
+4. Saytni `VITE_API_URL=https://<ref>.supabase.co/functions/v1` bilan yig'ib, `gh-pages` branchga yuklang.
+
 ### Serversiz variant: har kimning o'z muzeyi
 
 `npm run build:pages` serversiz saytni yig'adi. Saytni ochgan har kim bo'sh muzey oladi va surat, matn, musiqani o'zi qo'shadi. Hammasi faqat uning brauzerida (IndexedDB) saqlanadi. Sozlamalari `.env.pages` faylida.

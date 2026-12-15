@@ -9,13 +9,10 @@ import { extname, join, normalize, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { openDb } from './db.js'
 import { openSupabase } from './supabase.js'
-import { HttpError, MAX_MUSIC } from './validate.js'
-import { cleanName, pickWelcome } from '../src/utils/content.js'
-import { isCode } from '../src/utils/codes.js'
+import { createApi } from './api.js'
+import { HttpError } from './validate.js'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
-const JSON_LIMIT = 12 * 1024 * 1024
-const CREATES_PER_HOUR = 120
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -64,9 +61,6 @@ export function createServer({
     if (attempts.size > 5000) for (const [k, times] of attempts) if (!times.some((t) => now - t < 3_600_000)) attempts.delete(k)
     return true
   }
-  // A generous brake against scripts that fill the disk; people will not notice it.
-  const allowCreate = (ip) => allow('create', ip, CREATES_PER_HOUR)
-
   async function readBody(req, limit) {
     if (Number(req.headers['content-length']) > limit) throw new HttpError(413, 'Fayl juda katta.')
     const chunks = []
@@ -77,17 +71,6 @@ export function createServer({
       chunks.push(chunk)
     }
     return Buffer.concat(chunks)
-  }
-
-  async function readJson(req) {
-    const body = await readBody(req, JSON_LIMIT)
-    try {
-      const data = JSON.parse(body.toString('utf8') || '{}')
-      if (data === null || typeof data !== 'object' || Array.isArray(data)) throw new Error()
-      return data
-    } catch {
-      throw new HttpError(400, "So'rov noto'g'ri.")
-    }
   }
 
   function send(res, status, payload, headers = {}) {
@@ -124,85 +107,14 @@ export function createServer({
 
   const bearer = (req) => /^Bearer (\S+)$/.exec(req.headers.authorization ?? '')?.[1] ?? ''
 
+  const answer = createApi(db, allow)
+
   async function api(req, res, parts) {
-    const { method } = req
-    const [, first, code, section, id] = parts // ['api', 'museums', code, section, id]
-    if (first === 'health' && method === 'GET') return send(res, 200, { ok: true })
-    if (first !== 'museums') throw new HttpError(404, 'Topilmadi.')
-
-    if (!code) {
-      if (method !== 'POST') throw new HttpError(405, 'Usul qo‘llab-quvvatlanmaydi.')
-      if (!allowCreate(clientIp(req))) throw new HttpError(429, "Juda ko'p muzey yaratildi. Birozdan keyin urinib ko'ring.")
-      const body = await readJson(req)
-      const name = cleanName(body.name)
-      if (!name) throw new HttpError(400, 'Muzeyga nom bering.')
-      const welcome = pickWelcome({ message: body.message?.trim?.(), quote: body.quote?.trim?.() })
-      for (const field of Object.keys(welcome)) if (!welcome[field]) delete welcome[field]
-      const author = cleanName(body.author)
-      const { code: made, ownerKey, recoveryCode } = await db.create({ name, author, samples: body.samples === true, welcome })
-      // The only time the keys are ever sent: the creator keeps them, the server keeps only hashes.
-      return send(res, 201, { ...(await db.get(made, ownerKey)), ownerKey, recoveryCode })
-    }
-    if (!isCode(code)) throw new HttpError(404, 'Bunday muzey topilmadi.')
-
-    if (!section) {
-      if (method === 'GET') return send(res, 200, await db.get(code, bearer(req)))
-      if (method === 'PATCH') {
-        const body = await readJson(req)
-        const patch = {}
-        if (body.name !== undefined) {
-          patch.name = cleanName(body.name)
-          if (!patch.name) throw new HttpError(400, 'Muzeyga nom bering.')
-        }
-        if (body.author !== undefined) patch.author = cleanName(body.author)
-        if (body.welcome !== undefined) patch.welcome = pickWelcome(body.welcome)
-        return send(res, 200, { museum: await db.update(code, bearer(req), patch) })
-      }
-      if (method === 'DELETE') {
-        await db.remove(code, bearer(req))
-        return send(res, 204)
-      }
-    }
-
-    if (section === 'owner' && method === 'GET') {
-      return (await db.isOwner(code, bearer(req))) ? send(res, 204) : send(res, 403, { error: "Kalit noto'g'ri." })
-    }
-    if (section === 'recover' && method === 'POST') {
-      // Guessing is hopeless (80 bits) but is slowed down anyway: few tries per person and museum.
-      const ip = clientIp(req)
-      if (!allow('recover-code', `${ip}|${code}`, 8) || !allow('recover-ip', ip, 40)) {
-        throw new HttpError(429, "Juda ko'p urinish. Bir soatdan keyin qayta urinib ko'ring.")
-      }
-      return send(res, 200, await db.recover(code, (await readJson(req)).recoveryCode))
-    }
-    if (section === 'rotate' && method === 'POST') return send(res, 200, { ownerKey: await db.rotateKey(code, bearer(req)) })
-    if (section === 'recovery' && method === 'POST') {
-      return send(res, 200, { recoveryCode: await db.newRecoveryCode(code, bearer(req)) })
-    }
-    if (section === 'records' && method === 'POST') {
-      const records = await db.write(code, bearer(req), await readJson(req))
-      return send(res, 200, { records })
-    }
-    if ((section === 'photos' || section === 'thumbs') && id && (method === 'GET' || method === 'HEAD')) {
-      const { bytes, type } = await db.photo(code, id, section === 'thumbs' ? 'thumb' : 'photo')
-      return sendBytes(req, res, bytes, type)
-    }
-    if (section === 'music') {
-      if (method === 'GET' || method === 'HEAD') {
-        const { bytes, type } = await db.music(code)
-        return sendBytes(req, res, bytes, type)
-      }
-      if (method === 'PUT') {
-        const name = decodeURIComponent(String(req.headers['x-file-name'] ?? 'musiqa'))
-        const music = await db.setMusic(code, bearer(req), await readBody(req, MAX_MUSIC), name)
-        return send(res, 200, { music })
-      }
-      if (method === 'DELETE') {
-        await db.clearMusic(code, bearer(req))
-        return send(res, 204)
-      }
-    }
-    throw new HttpError(404, 'Topilmadi.')
+    const { status, payload, file } = await answer({
+      method: req.method, parts, key: bearer(req), ip: clientIp(req),
+      fileName: req.headers['x-file-name'], readBody: (limit) => readBody(req, limit)
+    })
+    return file ? sendBytes(req, res, file.bytes, file.type) : send(res, status, payload)
   }
 
   const root = resolve(distDir)

@@ -1,5 +1,6 @@
 // Rules shared by every storage backend (SQLite and Supabase): limits, codes, keys, and the
 // checks on what the browser sends. Nothing here touches a database.
+import { Buffer } from 'node:buffer' // not a global in Edge Functions
 import { createHash, randomBytes, randomInt } from 'node:crypto'
 import { ALPHABET, CODE_LENGTH } from '../src/utils/codes.js'
 import { pick } from '../src/utils/content.js'

@@ -185,6 +185,11 @@ export function openSupabase({ url, serviceKey, fetchImpl = fetch } = {}) {
       }
     },
 
+    /** One more try this hour? Counted in the database, because Edge Functions keep no memory between requests. */
+    async allow(kind, who, max) {
+      return (await rpc('take_attempt', { bucket: hex(hashKey(`${kind}|${who}`)), max })) === true
+    },
+
     // Files are served by Supabase Storage directly; these two routes do not exist in this mode.
     photo() { throw unavailable() },
     music() { throw unavailable() },
