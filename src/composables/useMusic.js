@@ -52,6 +52,7 @@ function createPlayer(code, { music, key, store = api }) {
   let objectUrl = null
   let wanted = false // the visitor wants music, even if the phone interrupted it
   let ready = null
+  let attempts = 0
 
   function markMissing() {
     state.playing = false
@@ -92,6 +93,7 @@ function createPlayer(code, { music, key, store = api }) {
   /** Starts or resumes; never rewinds. Resolves to false if nothing plays. */
   async function play() {
     wanted = true
+    const attempt = ++attempts
     try {
       connect()
       if (!context) audio.volume = state.volume
@@ -100,8 +102,11 @@ function createPlayer(code, { music, key, store = api }) {
       const resumed = context && context.state !== 'running' ? context.resume() : null
       const started = audio.play()
       started.catch(() => {}) // handled by the await below
-      if (resumed) await Promise.race([resumed, wait(400)])
+      // A refusal shows at once as a rejected play(). Otherwise be patient: while the 3D hall loads,
+      // a slow phone may need a few seconds to start its sound.
+      if (resumed) await Promise.race([resumed, wait(4000), started.then(() => new Promise(() => {}))])
       if (context && context.state !== 'running') {
+        if (attempt !== attempts) return false // a newer tap is already starting it
         audio.pause()
         state.blocked = true
         return false
