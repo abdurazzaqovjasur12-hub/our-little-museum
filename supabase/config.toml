@@ -1,0 +1,17 @@
+# Minimal Supabase CLI settings for local development (`supabase start`).
+# The CLI creates a local copy of Supabase (Docker needed) and applies supabase/migrations/ on its own.
+# This file was written by hand and was not run against the CLI; adjust it if `supabase start` complains.
+project_id = "our-little-museum"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+major_version = 15
+
+[storage]
+enabled = true
+file_size_limit = "25MiB"

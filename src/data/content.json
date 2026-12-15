@@ -1,0 +1,99 @@
+{
+  "welcome": {
+    "message": "Xotiralar sokin yashaydigan kichik muzeyga xush kelibsiz.",
+    "quote": "Ba'zi xotiralar vaqt o'tishi bilan unutilmaydi, aksincha yanada qadrli bo'lib boradi.",
+    "subquote": "Bu yerda har bir suratning o'z hikoyasi bor."
+  },
+  "pictures": [
+    {
+      "id": "boshlanish",
+      "title": "Boshlanishimiz",
+      "date": "Birinchi kun",
+      "quote": "Har bir katta hikoya bitta kichik lahzadan boshlanadi."
+    },
+    {
+      "id": "tabassum",
+      "title": "Birinchi tabassum",
+      "date": "Bahor tongi",
+      "quote": "Bir tabassum butun kunni yorita oladi."
+    },
+    {
+      "id": "sayr",
+      "title": "Uzun sayrlar",
+      "date": "Yoz oqshomlari",
+      "quote": "Yo'l uzun edi, ammo suhbat undan ham uzunroq."
+    },
+    {
+      "id": "oltin-soat",
+      "title": "Oltin soat",
+      "date": "Avgust oxiri",
+      "quote": "Quyosh botdi, lekin o'sha iliqlik qalbimizda qoldi."
+    },
+    {
+      "id": "yomgir",
+      "title": "Yomg'irli kun",
+      "date": "Oktyabr",
+      "quote": "Tashqarida yomg'ir, ichkarida esa issiq choy va samimiy gaplar."
+    },
+    {
+      "id": "yulduzlar",
+      "title": "Yulduzli tun",
+      "date": "Ochiq osmon ostida",
+      "quote": "Yulduzlarni sanadik va vaqtni unutdik."
+    },
+    {
+      "id": "safar",
+      "title": "Kichik safar",
+      "date": "Dam olish kuni",
+      "quote": "Manzil emas, yo'ldagi lahzalar esda qoladi."
+    },
+    {
+      "id": "bayram",
+      "title": "Bayram",
+      "date": "Alohida kun",
+      "quote": "O'sha kungi kulgilar hali ham qulog'imizda."
+    },
+    {
+      "id": "qish",
+      "title": "Qish chiroqlari",
+      "date": "Dekabr",
+      "quote": "Sovuq kunlarni iliq odamlar isitadi."
+    },
+    {
+      "id": "sokinlik",
+      "title": "Sokin lahzalar",
+      "date": "Oddiy bir kun",
+      "quote": "Baxt ko'pincha shovqinsiz keladi."
+    },
+    {
+      "id": "orzular",
+      "title": "Katta orzular",
+      "date": "Hali oldinda",
+      "quote": "Birga qurilgan orzu yarmiga ro'yobga chiqqan orzudir."
+    },
+    {
+      "id": "uy",
+      "title": "Uy",
+      "date": "Har doim",
+      "quote": "Uy bu devorlar emas, seni kutadigan yuraklardir."
+    },
+    {
+      "id": "birga",
+      "title": "Birga",
+      "date": "Bugun",
+      "quote": "Eng yaxshi sahifalar hali yozilmoqda."
+    },
+    {
+      "id": "ertaga",
+      "title": "Ertaga",
+      "date": "Tez orada",
+      "quote": "Bu ramka yangi xotirani kutmoqda."
+    },
+    {
+      "id": "rahmat",
+      "title": "Rahmat",
+      "date": "Mehr bilan",
+      "quote": "Xotiralarimizga mehmon bo'lganingiz uchun rahmat."
+    }
+  ]
+}

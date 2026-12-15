@@ -1,0 +1,12 @@
+{
+  "name": "SEN UCHUN MUZEY",
+  "short_name": "SEN UCHUN MUZEY",
+  "description": "Yaqinlaring uchun xotira muzeyi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b1512",
+  "theme_color": "#1b1512",
+  "lang": "uz",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,0 +1,19 @@
+# Render.com blueprint: one web service runs the server AND serves the site (recommended setup).
+# Data lives in Supabase, because Render's free disk is wiped on every restart.
+services:
+  - type: web
+    name: our-little-museum
+    runtime: node
+    plan: free
+    buildCommand: npm install --no-audit --no-fund && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SUPABASE_URL
+        sync: false # you type it in the Render dashboard
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false # secret: only ever typed into Render, never into the repository
