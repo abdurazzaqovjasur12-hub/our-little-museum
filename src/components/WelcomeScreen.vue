@@ -3,7 +3,8 @@ defineProps({
   welcome: { type: Object, required: true },
   title: { type: String, default: 'SEN UCHUN MUZEY' },
   author: { type: String, default: '' },
-  ready: { type: Boolean, default: false }
+  ready: { type: Boolean, default: false },
+  standalone: { type: Boolean, default: false } // the only museum: there is no list to go back to
 })
 defineEmits(['enter', 'exit'])
 
@@ -21,7 +22,7 @@ const motes = Array.from({ length: 18 }, (_, i) => ({
     <div class="light" aria-hidden="true"></div>
     <span v-for="(style, i) in motes" :key="i" class="mote" :style="style" aria-hidden="true"></span>
 
-    <button class="back" @click="$emit('exit')">‹ Muzeylar</button>
+    <button v-if="!standalone" class="back" @click="$emit('exit')">‹ Muzeylar</button>
 
     <div class="content">
       <p class="eyebrow rise" style="--d: 0.2s">Xush kelibsiz</p>

@@ -7,6 +7,7 @@
     "dev": "vite --host",
     "server": "node server/index.js",
     "build": "vite build && node scripts/postbuild.mjs",
+    "build:pages": "vite build --mode pages && node scripts/postbuild.mjs",
     "start": "node server/index.js",
     "preview": "vite preview --host",
     "test": "node --test"

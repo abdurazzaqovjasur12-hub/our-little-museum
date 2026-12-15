@@ -14,7 +14,7 @@ import { useKeyboard } from '../composables/useKeyboard.js'
 import { useGallery } from '../composables/useGallery.js'
 import { useBackButton } from '../composables/useBackButton.js'
 import { ALLOW_EDITING, INTRO_MS } from '../data/settings.js'
-import { museumLink, editLink } from '../utils/links.js'
+import { museumLink, editLink, siteUrl } from '../utils/links.js'
 import { rememberMuseum } from '../utils/mine.js'
 import * as api from '../utils/api.js'
 import { useRouter } from 'vue-router'
@@ -23,7 +23,8 @@ const props = defineProps({
   museum: { type: Object, required: true }, // from the server: { code, name, samples, welcome, music }
   records: { type: Array, required: true }, // its pictures
   ownerKey: { type: String, default: '' },
-  canEdit: { type: Boolean, default: false }
+  canEdit: { type: Boolean, default: false },
+  standalone: { type: Boolean, default: false } // serverless site with this one museum
 })
 const emit = defineEmits(['exit', 'refresh'])
 const router = useRouter()
@@ -41,7 +42,7 @@ const editable = ALLOW_EDITING && props.canEdit // only the owner sees the editi
 const music = useMusic(code, { music: props.museum.music, key: props.ownerKey })
 const gallery = useGallery({ ...props.museum, key: props.ownerKey }, props.records)
 const { welcome, pictures, name, author } = gallery
-const shareUrl = museumLink(code)
+const shareUrl = props.standalone ? `${siteUrl()}/` : museumLink(code)
 const editUrl = props.ownerKey ? editLink(code, props.ownerKey) : ''
 const sharing = ref(false)
 const recoveryCode = ref('') // a new recovery code, shown once
@@ -135,7 +136,7 @@ onBeforeUnmount(() => {
       <div v-if="phase === 'inside'" class="hud">
         <header class="title">
           <div class="row">
-            <button class="back" @click="emit('exit')">‹ Muzeylar</button>
+            <button v-if="!standalone" class="back" @click="emit('exit')">‹ Muzeylar</button>
             <button class="back" aria-label="QR-kod va havola" @click="openShare">QR · Ulashish</button>
           </div>
           <h1>{{ name }}</h1>
@@ -151,7 +152,9 @@ onBeforeUnmount(() => {
         <button v-if="editable" class="edit" aria-label="Suratlarni boshqarish" @click="openManager()">
           ✎
         </button>
+        <!-- Visitors cannot add the missing song, so without one there is nothing to show them. -->
         <MusicPlayer
+          v-if="!(standalone && music.state.missing)"
           :music="music.state"
           :editable="editable"
           @play="music.play()"
@@ -181,6 +184,7 @@ onBeforeUnmount(() => {
         :title="name"
         :author="author"
         :ready="ready"
+        :standalone="standalone"
         @enter="enter"
         @exit="emit('exit')"
       />
@@ -190,7 +194,7 @@ onBeforeUnmount(() => {
       v-if="sharing"
       :url="shareUrl"
       :name="name"
-      :recoverable="!canEdit"
+      :recoverable="!canEdit && !standalone"
       @close="sharing = false"
       @recover="router.push({ path: '/', query: { tiklash: code } })"
     />
