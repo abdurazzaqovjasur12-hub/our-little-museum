@@ -3,8 +3,9 @@
 // A copy of index.html there lets /sen-uchun-muzey-a7k92 open the app, which then shows that museum.
 import { copyFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const dist = new URL('../dist/', import.meta.url).pathname
+const dist = fileURLToPath(new URL('../dist/', import.meta.url))
 if (!existsSync(join(dist, 'index.html'))) {
   console.error('dist/index.html topilmadi: avval `vite build` ishlashi kerak.')
   process.exit(1)
